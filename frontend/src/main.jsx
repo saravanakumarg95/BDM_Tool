@@ -101,6 +101,7 @@ function App() {
   const [checkInOffline, setCheckInOffline] = useState(false);
   const [qrPhoto, setQrPhoto] = useState(null);
   const [qrSaved, setQrSaved] = useState(false);
+  const [qrNote, setQrNote] = useState(null); // shown on the QR button: { tone, text }
   const syncingRef = useRef(false);
   const lastQueryRef = useRef(null);
   const [managerVersion, setManagerVersion] = useState(0);
@@ -267,6 +268,7 @@ function App() {
         setQrOk(false);
         setQrPhoto(null);
         setQrSaved(false);
+        setQrNote(null);
         setEnteredOtp("");
         setOtpInfo(null);
         setVerified(false);
@@ -405,6 +407,8 @@ function App() {
     if (!file) return;
     setError("");
     setQrPhoto(file); // kept in case the visit has to be saved on the phone
+    setQrOk(false);
+    setQrNote({ tone: "busy", text: "Checking photo…" });
     const form = new FormData();
     form.append("outlet", selectedCode);
     form.append("bdm", bdmCode);
@@ -413,10 +417,13 @@ function App() {
       const data = await api("/api/qr-check", { method: "POST", body: form });
       setQrOk(!!data.qr_ok);
       setQrSaved(false);
-      if (!data.qr_ok) setError("This shop's QR code was not found in the photo. Take another photo closer to the sticker.");
+      setQrNote(data.qr_ok ? null : {
+        tone: "bad",
+        text: data.found ? "Not this shop's QR sticker. Tap to try again." : "No QR code found. Tap and photograph the sticker closer.",
+      });
     } catch (err) {
-      if (err.offline) setQrSaved(true); // checked by the server when the visit is sent
-      else setError(err.message);
+      if (err.offline) { setQrSaved(true); setQrNote(null); } // checked by the server when the visit is sent
+      else setQrNote({ tone: "bad", text: `${err.message} Tap to try again.` });
     }
   }
 
@@ -640,7 +647,7 @@ function App() {
       <main>
         {view === "visits" && !loggedIn ? (
           <form className="gate" onSubmit={login}>
-            <GateHero line="Plan, prove and record every shop visit." screen="/assets/screen-rep.webp"/>
+            <GateHero line="Plan, prove and record every shop visit." screen="/assets/screen-rep.webp" badges={REP_BADGES}/>
             <h1 className="ts-title">Log in to plan today&apos;s visits</h1>
             <p className="lede">Beat ranks the outlets in your town by who needs a visit most.</p>
             {error && <p className="notice error" role="alert">{error}</p>}
@@ -714,10 +721,11 @@ function App() {
                       <b>{gps.gps_ok ? <><Tick/> Location matches</> : gps.offline ? <><Tick/> Location saved</> : "Share location"}</b>
                       <small>{gps.offline ? "Checked when you are back online" : gps.no_saved_location ? "This shop has no saved location" : gps.distance !== null ? `${Math.round(gps.distance)} m from the shop` : "Must be within 100 m"}</small>
                     </button>
-                    <label className="proof" data-done={qrOk}>
-                      <b>{qrOk ? <><Tick/> QR matches</> : qrSaved ? <><Tick/> Photo saved</> : "Scan QR sticker"}</b>
-                      <small>{qrOk ? "Sticker belongs to this shop" : qrSaved ? "Checked when you are back online" : "Take a photo of the sticker"}</small>
-                      <input type="file" accept="image/*" capture="environment" onChange={(event) => scanQr(event.target.files[0])}/>
+                    <label className="proof" data-done={qrOk} data-bad={qrNote?.tone === "bad" || undefined} aria-busy={qrNote?.tone === "busy" || undefined}>
+                      <b>{qrOk ? <><Tick/> QR matches</> : qrSaved ? <><Tick/> Photo saved</> : qrNote?.tone === "bad" ? "QR not matched" : "Scan QR sticker"}</b>
+                      <small aria-live="polite">{qrOk ? "Sticker belongs to this shop" : qrSaved ? "Checked when you are back online" : qrNote ? qrNote.text : "Take a photo of the sticker"}</small>
+                      {/* value reset after each pick, so choosing the same photo again still runs the check */}
+                      <input type="file" accept="image/*" capture="environment" onChange={(event) => { const file = event.target.files[0]; event.target.value = ""; scanQr(file); }}/>
                     </label>
                   </div>
                 </section>
@@ -826,7 +834,7 @@ function App() {
           <Manager manager={manager} pin={pin} onChanged={() => setManagerVersion((n) => n + 1)}/>
         ) : (
           <form className="gate" onSubmit={(event) => { event.preventDefault(); setError(""); setPin(pinInput); }}>
-            <GateHero line="Every visit and its proof, in one place." screen="/assets/screen-manager.webp"/>
+            <GateHero line="Every visit and its proof, in one place." screen="/assets/screen-manager.webp" badges={MANAGER_BADGES}/>
             <h1 className="ts-title">Review saved visits</h1>
             <p className="lede">Enter the manager PIN to see every visit and its proof.</p>
             {error && <p className="notice error" role="alert">{error}</p>}
@@ -842,7 +850,17 @@ function App() {
 }
 
 // Banner on the two log-in cards: a phone showing a real Beat screen. Decorative, so screen readers skip it.
-function GateHero({ line, screen }) {
+// Badges beside the phone: what Beat does, in three words each. Illustrations, not live data.
+const HERO_ICONS = {
+  ok: <path d="m4.5 10.5 3.5 3.5 7.5-8"/>,
+  bad: <path d="M5 17V3.5h9l-1.8 3.5L14 10.5H5"/>,
+  down: <path d="M10 3.5v12M4.5 10l5.5 5.5 5.5-5.5"/>,
+  reply: <path d="M8 5 3.5 9.5 8 14M3.5 9.5H12a4.5 4.5 0 0 1 4.5 4.5v1.5"/>,
+};
+const REP_BADGES = [["ok", "Checked in 10:42"], ["ok", "33 m from the shop"], ["ok", "QR sticker matched"]];
+const MANAGER_BADGES = [["down", "100 shops dropping"], ["bad", "Visit flagged: GPS far"], ["reply", "Rep replied"]];
+
+function GateHero({ line, screen, badges = [] }) {
   return (
     <div className="gate-hero">
       <p className="gate-hero-text"><span className="gate-hero-mark">Beat</span>{line}</p>
@@ -863,6 +881,13 @@ function GateHero({ line, screen }) {
           </div>
         </div>
       </div>
+      <ul className="hero-badges" aria-hidden="true">
+        {badges.map(([tone, text]) => (
+          <li key={text} data-tone={tone}>
+            <svg viewBox="0 0 20 20">{HERO_ICONS[tone]}</svg>{text}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

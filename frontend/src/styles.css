@@ -109,11 +109,28 @@ main { padding: clamp(14px, 3vw, 32px); max-width: 1320px; margin: 0 auto; }
     linear-gradient(160deg, #f4f7fc 0%, var(--accent-tint) 100%);
   border-bottom: 1px solid var(--line);
 }
-.gate-hero-text { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); max-width: 50%; margin: 0; display: grid; gap: 6px; color: var(--ink-2); font-size: .92rem; line-height: 1.4; text-wrap: balance; }
+.gate-hero { container-type: inline-size; }
+.gate-hero-text { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); max-width: 42%; margin: 0; display: grid; gap: 6px; color: var(--ink-2); font-size: .92rem; line-height: 1.4; text-wrap: balance; }
 .gate-hero-mark { color: var(--accent); font-size: 1.75rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
 /* An iPhone-style phone drawn in CSS: titanium edge, thin black bezel, Dynamic Island, status bar,
    side buttons. No logo or Apple artwork. Sizes are in cqw (1% of the phone's width) so it scales. */
-.hero-phone { position: absolute; right: 9%; top: 9%; width: 31%; container-type: inline-size; }
+.hero-phone { position: absolute; right: 21%; top: 9%; width: 30%; container-type: inline-size; }
+/* Badges overlap the phone's right edge, stepped down like callouts */
+.hero-badges { list-style: none; margin: 0; padding: 0; }
+.hero-badges li {
+  position: absolute; display: flex; align-items: center; gap: .45em; padding: .5em .85em .5em .55em;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+  font-size: max(10px, 2.55cqw); font-weight: 600; line-height: 1; white-space: nowrap;
+  box-shadow: 0 8px 18px -8px rgba(21, 24, 29, .35);
+}
+.hero-badges li:nth-child(1) { top: 22%; right: 3.5%; }
+.hero-badges li:nth-child(2) { top: 45%; right: 1.5%; }
+.hero-badges li:nth-child(3) { top: 68%; right: 5%; }
+.hero-badges svg { flex: none; width: 1.6em; height: 1.6em; padding: .28em; border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hero-badges [data-tone="ok"] svg { color: var(--ok); background: var(--ok-tint); }
+.hero-badges [data-tone="bad"] svg { color: var(--bad); background: var(--bad-tint); }
+.hero-badges [data-tone="down"] svg { color: var(--warn); background: var(--warn-tint); }
+.hero-badges [data-tone="reply"] svg { color: var(--accent); background: var(--accent-tint); }
 .hp-body {
   position: relative; padding: 3.4cqw; border-radius: 16cqw; background: #0b0c0e;
   box-shadow: 0 0 0 .9cqw #b8babd, 0 0 0 1.8cqw #77797d, 0 22px 40px -14px rgba(21, 24, 29, .55);
@@ -207,6 +224,9 @@ main { padding: clamp(14px, 3vw, 32px); max-width: 1320px; margin: 0 auto; }
 .proof small { color: var(--ink-2); font-size: .85rem; }
 .proof[data-done="true"] { border-color: var(--ok); background: var(--ok-tint); }
 .proof[data-done="true"] b { color: var(--ok); }
+.proof[data-bad] { border-color: var(--bad); background: var(--bad-tint); }
+.proof[data-bad] b, .proof[data-bad] small { color: var(--bad); }
+.proof[aria-busy] { opacity: .7; cursor: progress; }
 .proof input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
 .segmented { display: flex; flex-wrap: wrap; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; width: fit-content; max-width: 100%; }

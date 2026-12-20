@@ -14,6 +14,8 @@ def sticker(code):
 
 def read_qr(image_bytes):
     img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:  # not an image OpenCV can read (or an empty upload)
+        return None
     for detector in (cv2.QRCodeDetector(), cv2.QRCodeDetectorAruco()):
         text = detector.detectAndDecode(img)[0]
         if text:

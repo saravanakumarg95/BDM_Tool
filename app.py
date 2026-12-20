@@ -312,9 +312,13 @@ def qr_check():
     photo = request.files.get("photo")
     if not code or not photo:
         return jsonify({"error": "Outlet and photo are required"}), 400
-    qr_ok = read_qr(photo.read()) == token(code)
+    text = read_qr(photo.read())
+    if text is None:
+        return jsonify({"error": "That file can't be read as a photo. Take the photo again."}), 400
+    qr_ok = text == token(code)
     proof(g.bdm, code)["qr_ok"] = qr_ok
-    return jsonify({"qr_ok": qr_ok})
+    # found: a QR code was read but it is not this shop's (for example the shop next door)
+    return jsonify({"qr_ok": qr_ok, "found": bool(text)})
 
 
 @app.route("/api/send-code", methods=["POST"])
@@ -497,7 +501,7 @@ def offline_visit():
     except (KeyError, TypeError, ValueError):
         pass
     photo = request.files.get("photo")
-    qr_ok = bool(photo) and read_qr(photo.read()) == token(code)
+    qr_ok = bool(photo) and read_qr(photo.read()) == token(code)  # an unreadable photo reads as None: no match
 
     stamp = unique_stamp(saved, code)
     try:
