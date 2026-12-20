@@ -847,7 +847,21 @@ function GateHero({ line, screen }) {
     <div className="gate-hero">
       <p className="gate-hero-text"><span className="gate-hero-mark">Beat</span>{line}</p>
       <div className="hero-phone" aria-hidden="true">
-        <img src={screen} width="390" height="845" alt="" decoding="async" fetchPriority="high"/>
+        <div className="hp-body">
+          <i className="hp-btn hp-action"/><i className="hp-btn hp-vol-up"/><i className="hp-btn hp-vol-down"/><i className="hp-btn hp-power"/>
+          <div className="hp-screen">
+            <div className="hp-status">
+              <span>9:41</span>
+              <span className="hp-island"/>
+              <span className="hp-icons">
+                <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                <svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1.3 4.6a9.6 9.6 0 0 1 13.4 0l-1.4 1.4a7.6 7.6 0 0 0-10.6 0z"/></svg>
+                <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".4"/></svg>
+              </span>
+            </div>
+            <img src={screen} width="390" height="845" alt="" decoding="async" fetchPriority="high"/>
+          </div>
+        </div>
       </div>
     </div>
   );

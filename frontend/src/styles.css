@@ -111,14 +111,25 @@ main { padding: clamp(14px, 3vw, 32px); max-width: 1320px; margin: 0 auto; }
 }
 .gate-hero-text { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); max-width: 50%; margin: 0; display: grid; gap: 6px; color: var(--ink-2); font-size: .92rem; line-height: 1.4; text-wrap: balance; }
 .gate-hero-mark { color: var(--accent); font-size: 1.75rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
-/* A plain phone drawn in CSS: dark body, rounded screen, small camera notch, no brand */
-.hero-phone {
-  position: absolute; right: 9%; top: 12%; width: 31%;
-  padding: 2.2%; border-radius: 13% / 6%; background: #15181d;
-  box-shadow: 0 18px 36px -12px rgba(21, 24, 29, .45), inset 0 0 0 1.5px #3a3f47;
+/* An iPhone-style phone drawn in CSS: titanium edge, thin black bezel, Dynamic Island, status bar,
+   side buttons. No logo or Apple artwork. Sizes are in cqw (1% of the phone's width) so it scales. */
+.hero-phone { position: absolute; right: 9%; top: 9%; width: 31%; container-type: inline-size; }
+.hp-body {
+  position: relative; padding: 3.4cqw; border-radius: 16cqw; background: #0b0c0e;
+  box-shadow: 0 0 0 .9cqw #b8babd, 0 0 0 1.8cqw #77797d, 0 22px 40px -14px rgba(21, 24, 29, .55);
 }
-.hero-phone img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 845; border-radius: 10% / 4.7%; }
-.hero-phone::before { content: ""; position: absolute; top: 2.6%; left: 50%; width: 26%; height: 2.4%; transform: translateX(-50%); border-radius: 999px; background: #15181d; }
+.hp-screen { overflow: hidden; border-radius: 12.6cqw; background: #fff; }
+.hp-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 14cqw; padding: 1.5cqw 7.5cqw 0 10cqw; color: #111; font: 600 5.4cqw/1 Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+.hp-island { position: absolute; left: 50%; top: 3.2cqw; width: 31cqw; height: 9cqw; transform: translateX(-50%); border-radius: 999px; background: #0b0c0e; }
+.hp-icons { display: flex; align-items: center; gap: 1.6cqw; }
+.hp-icons svg { display: block; height: 3.8cqw; width: auto; fill: currentColor; }
+.hero-phone img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 845; }
+.hp-btn { position: absolute; width: 1.6cqw; background: linear-gradient(90deg, #6f7277, #b8babd); }
+.hp-action, .hp-vol-up, .hp-vol-down { left: -2.6cqw; border-radius: 1cqw 0 0 1cqw; }
+.hp-action { top: 18%; height: 5%; }
+.hp-vol-up { top: 26%; height: 9%; }
+.hp-vol-down { top: 37%; height: 9%; }
+.hp-power { right: -2.6cqw; top: 29%; height: 14%; border-radius: 0 1cqw 1cqw 0; background: linear-gradient(90deg, #b8babd, #6f7277); }
 
 /* ---------- visits: index beside record ---------- */
 .directory { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px); align-items: start; }
