@@ -3,3 +3,4 @@ qrcode[pil]
 opencv-python-headless
 flask
 cryptography
+gunicorn; platform_system != "Windows"

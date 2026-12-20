@@ -20,6 +20,13 @@ Logins (demo values):
   Sundar R (Chennai) is 1001.
 - Manager: PIN 1234. Change it with the `MANAGER_PIN` environment variable before letting anyone else near it.
 
+### Hosting it (live link)
+
+`render.yaml` sets it up on Render: one gunicorn process (logins and rate limits live in memory), Python 3.11,
+and `BEHIND_PROXY=1` so the rate limits see each visitor's real address. On the free plan the server sleeps after
+15 minutes idle, so the first visit can take about a minute, and saved visits reset when it restarts or
+redeploys, since `visits.db` is on a temporary disk.
+
 ### Trying it on a phone
 
 `run.bat` only listens on the laptop itself. To open Beat from a phone on the same Wi-Fi, use `run-phone.bat` or
@@ -195,17 +202,17 @@ The counts live in memory. They reset on restart and aren't shared if you run mo
 
 ## Files
 
-| Path | What it is |
-|---|---|
-| `app.py` | Flask app: API, checks, database |
-| `clean.py` | Loads and tidies the CSVs |
-| `rank.py` | Ranking and the "why this shop" line |
-| `proof.py` | GPS distance, QR stickers and reading them |
-| `ratelimit.py` | In-memory rate limiter |
-| `frontend/src/main.jsx` | The whole React UI |
-| `frontend/src/offline.js` | Offline queue and phone storage |
-| `frontend/public/` | Service worker, manifest, icon, login screenshots |
-| `design/` | Source image, not served |
-| `run*.bat`, `run*.sh` | Start scripts (normal and phone mode) |
+ Path | What it is |
+
+`app.py` | Flask app: API, checks, database |
+`clean.py` | Loads and tidies the CSVs |
+ `rank.py` | Ranking and the "why this shop" line |
+ `proof.py` | GPS distance, QR stickers and reading them |
+`ratelimit.py` | In-memory rate limiter |
+`frontend/src/main.jsx` | The whole React UI |
+`frontend/src/offline.js` | Offline queue and phone storage |
+`frontend/public/` | Service worker, manifest, icon, login screenshots |
+ `design/` | Source image, not served |
+`run*.bat`, `run*.sh` | Start scripts (normal and phone mode) |
 
 How AI was used on this project is written up in `AI-USAGE.md`.

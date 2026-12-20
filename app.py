@@ -82,6 +82,12 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("image/svg+xml", ".svg")
 
 app = Flask(__name__, static_folder="frontend/dist", static_url_path="")
+if os.environ.get("BEHIND_PROXY") == "1":
+    # Hosted (e.g. Render): every request comes through the host's proxy. Read the visitor's address from the
+    # one X-Forwarded-For hop the proxy adds, or all visitors share one IP and one lockout. Off locally,
+    # where that header could be faked.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
 
 
