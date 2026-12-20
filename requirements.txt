@@ -1,0 +1,5 @@
+pandas
+qrcode[pil]
+opencv-python-headless
+flask
+cryptography

@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+visits.db
+
+# phone mode certificate: the .key is a private key
+beat-cert.crt
+beat-cert.key
+
+# source image, not used by the site
+design/
+
+# editor tooling
+.taste-skill/
